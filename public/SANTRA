@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SANTRA — Canlı Skor & Maç Merkezi</title>
+  <style>
+    :root {
+      --bg-main: #0c1017;
+      --bg-panel: #141a24;
+      --bg-card: #19212e;
+      --bg-card-hover: #202a3b;
+      --bg-subtle: #10151d;
+      --border: #263144;
+      --text-main: #f3f6fa;
+      --text-muted: #93a1b5;
+      --accent-green: #16a34a;
+      --accent-green-soft: rgba(22, 163, 74, 0.16);
+      --accent-red: #ef4444;
+      --accent-red-soft: rgba(239, 68, 68, 0.16);
+      --accent-amber: #f59e0b;
+      --accent-amber-soft: rgba(245, 158, 11, 0.16);
+      --accent-blue: #3b82f6;
+      --accent-blue-soft: rgba(59, 130, 246, 0.16);
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --radius-sm: 7px;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
+      background: var(--bg-main);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(12, 16, 23, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      text-decoration: none;
+      color: var(--text-main);
+    }
+
+    .santra-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #16a34a 0%, #0f766e 100%);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 18px rgba(22, 163, 74, 0.28);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .live-pill {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--accent-red-soft);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .live-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent-red);
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
+    }
+
+    .brand-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      background: var(--bg-panel);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 8px 12px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+    }
+
+    .icon-btn:hover {
+      background: var(--bg-card-hover);
+      border-color: #364661;
+    }
+
+    .icon-btn.sound-on {
+      border-color: rgba(22, 163, 74, 0.5);
+      background: var(--accent-green-soft);
+      color: #86efac;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .date-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: var(--bg-panel);
+      padding: 6px;
+      border-radius: var(--radius-lg);
+      border: 1px solid var(--border);
+    }
+
+    .date-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: var(--radius-md);
+      padding: 9px 10px;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      transition: all 0.18s ease;
+    }
+
+    .date-btn:hover {
+      color: var(--text-main);
+      background: var(--bg-card);
+    }
+
+    .date-btn.active {
+      background: var(--bg-card-hover);
+      color: var(--text-main);
+      border-color: rgba(22, 163, 74, 0.45);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+    }
+
+    .date-label {
+      font-size: 0.86rem;
+      font-weight: 700;
+    }
+
+    .date-sub {
+      font-size: 0.72rem;
+      opacity: 0.8;
+    }
+
+    .derby-section {
+      background: linear-gradient(135deg, rgba(22, 163, 74, 0.12), rgba(20, 26, 36, 0.96) 55%, rgba(59, 130, 246, 0.08));
+      border: 1px solid rgba(22, 163, 74, 0.3);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .section-tag {
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #86efac;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-note {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .derby-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 12px;
+    }
+
+    .derby-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .derby-card:hover {
+      transform: translateY(-2px);
+      border-color: #3b4c68;
+      background: var(--bg-card);
+    }
+
+    .derby-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .minute-badge {
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.72rem;
+    }
+
+    .minute-live {
+      background: var(--accent-green-soft);
+      color: #86efac;
+      border: 1px solid rgba(22, 163, 74, 0.35);
+    }
+
+    .minute-ft {
+      background: rgba(148, 163, 184, 0.14);
+      color: #cbd5e1;
+    }
+
+    .minute-ns {
+      background: var(--accent-blue-soft);
+      color: #93c5fd;
+    }
+
+    .derby-teams {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 8px;
+      text-align: center;
+    }
+
+    .team-name {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .score-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      padding: 5px 11px;
+      border-radius: var(--radius-sm);
+      font-weight: 800;
+      font-size: 1rem;
+      letter-spacing: 0.04em;
+      min-width: 62px;
+    }
+
+    .form-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(38, 49, 68, 0.75);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .form-pills {
+      display: inline-flex;
+      gap: 3px;
+    }
+
+    .f-pill {
+      width: 17px;
+      height: 17px;
+      border-radius: 4px;
+      display: inline-grid;
+      place-items: center;
+      font-size: 0.65rem;
+      font-weight: 800;
+    }
+
+    .f-G { background: rgba(22, 163, 74, 0.25); color: #86efac; }
+    .f-B { background: rgba(245, 158, 11, 0.25); color: #fcd34d; }
+    .f-M { background: rgba(239, 68, 68, 0.25); color: #fca5a5; }
+
+    .controls-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .search-input {
+      width: 100%;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent-green);
+    }
+
+    .league-chips {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: thin;
+    }
+
+    .chip {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .chip:hover {
+      color: var(--text-main);
+      background: var(--bg-card);
+    }
+
+    .chip.active {
+      background: var(--accent-green);
+      color: #ffffff;
+      border-color: var(--accent-green);
+    }
+
+    .league-group {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    .league-header {
+      background: var(--bg-subtle);
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+
+    .match-row {
+      display: grid;
+      grid-template-columns: 62px 1fr auto 1fr 28px;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 14px;
+      border-bottom: 1px solid rgba(38, 49, 68, 0.65);
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .match-row:last-child {
+      border-bottom: none;
+    }
+
+    .match-row:hover {
+      background: var(--bg-card-hover);
+    }
+
+    .match-row.goal-flash {
+      animation: goalPulse 1.4s ease;
+    }
+
+    @keyframes goalPulse {
+      0% { background: rgba(22, 163, 74, 0.35); }
+      100% { background: transparent; }
+    }
+
+    .match-time {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .match-time.is-live {
+      color: #4ade80;
+    }
+
+    .home-team {
+      text-align: right;
+      font-size: 0.88rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .away-team {
+      text-align: left;
+      font-size: 0.88rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .mini-form {
+      display: inline-flex;
+      gap: 2px;
+    }
+
+    .mini-form span {
+      width: 13px;
+      height: 13px;
+      border-radius: 3px;
+      font-size: 0.58rem;
+      font-weight: 800;
+      display: inline-grid;
+      place-items: center;
+    }
+
+    .match-score {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 4px 10px;
+      font-size: 0.88rem;
+      font-weight: 800;
+      min-width: 56px;
+      text-align: center;
+    }
+
+    .match-score.live-score {
+      border-color: rgba(22, 163, 74, 0.5);
+      color: #86efac;
+    }
+
+    .chevron {
+      color: var(--text-muted);
+      text-align: right;
+      font-size: 0.9rem;
+    }
+
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.68);
+      backdrop-filter: blur(4px);
+      z-index: 50;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .drawer-backdrop.open {
+      display: flex;
+    }
+
+    .drawer {
+      width: 100%;
+      max-width: 680px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-top-left-radius: 20px;
+      border-top-right-radius: 20px;
+      padding: 18px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .drawer-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+
+    .close-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      cursor: pointer;
+      font-size: 1rem;
+    }
+
+    .scoreboard {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 12px;
+      text-align: center;
+    }
+
+    .big-score {
+      font-size: 1.65rem;
+      font-weight: 900;
+      padding: 6px 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      background: var(--bg-subtle);
+      padding: 4px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 8px;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--bg-card-hover);
+      color: var(--text-main);
+    }
+
+    .event-item, .h2h-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.84rem;
+      margin-bottom: 8px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--text-muted);
+      background: var(--bg-panel);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius-lg);
+    }
+
+    @media (max-width: 640px) {
+      .match-row {
+        grid-template-columns: 52px 1fr auto 1fr 20px;
+        padding: 10px 10px;
+        gap: 6px;
+      }
+      .home-team, .away-team {
+        font-size: 0.8rem;
+      }
+      .mini-form {
+        display: none;
+      }
+      .match-score {
+        padding: 4px 7px;
+        min-width: 48px;
+        font-size: 0.8rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#top" onclick="event.preventDefault(); resetFilters();">
+        <div class="santra-logo" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2">
+            <rect x="2" y="4" width="20" height="16" rx="2" />
+            <line x1="12" y1="4" x2="12" y2="20" />
+            <circle cx="12" cy="12" r="3.5" />
+            <circle cx="12" cy="12" r="1" fill="#ffffff" />
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">
+            SANTRA
+            <span class="live-pill"><span class="live-dot"></span>CANLI</span>
+          </div>
+          <div class="brand-sub">Hızlı Skor, Form &amp; Maç Merkezi</div>
+        </div>
+      </a>
+
+      <div class="topbar-actions">
+        <button id="soundToggle" class="icon-btn sound-on" type="button" title="Gol &amp; Kart Sesi">
+          <span id="soundIcon">🔊</span>
+          <span id="soundLabel">Ses Açık</span>
+        </button>
+        <button id="refreshBtn" class="icon-btn" type="button" title="Şimdi Yenile">
+          <span>↻</span>
+          <span>Yenile</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <nav class="date-strip" aria-label="Tarih Seçimi">
+      <button class="date-btn" data-day="yesterday" type="button">
+        <span class="date-label">Dün</span>
+        <span class="date-sub" id="dateSubYesterday">Tamamlananlar</span>
+      </button>
+      <button class="date-btn active" data-day="today" type="button">
+        <span class="date-label">Bugün</span>
+        <span class="date-sub" id="dateSubToday">Canlı &amp; Program</span>
+      </button>
+      <button class="date-btn" data-day="tomorrow" type="button">
+        <span class="date-label">Yarın</span>
+        <span class="date-sub" id="dateSubTomorrow">Yaklaşan Maçlar</span>
+      </button>
+    </nav>
+
+    <section class="derby-section" aria-label="Kritik Maçlar">
+      <div class="section-head">
+        <span class="section-tag">⚡ Haftanın Kritik Maçları &amp; Form</span>
+        <span class="status-note" id="dataSourceNote">Canlı akış aktif • Otomatik güncelleme</span>
+      </div>
+      <div class="derby-grid" id="derbyGrid"></div>
+    </section>
+
+    <section class="controls-bar">
+      <input
+        id="searchInput"
+        class="search-input"
+        type="search"
+        placeholder="Takım veya lig ara (ör. Galatasaray, Arsenal, Derbi)..."
+      />
+      <div class="league-chips" id="leagueChips"></div>
+    </section>
+
+    <section id="matchesContainer"></section>
+  </main>
+
+  <div class="drawer-backdrop" id="drawerBackdrop" role="dialog" aria-modal="true">
+    <div class="drawer" id="drawer">
+      <div class="drawer-top">
+        <div>
+          <div id="drawerLeague" style="font-size:0.78rem; color:var(--text-muted); font-weight:700;"></div>
+          <div id="drawerStatus" style="font-size:0.8rem; color:#86efac; font-weight:700;"></div>
+        </div>
+        <button class="close-btn" id="closeDrawer" type="button" aria-label="Kapat">✕</button>
+      </div>
+
+      <div class="scoreboard">
+        <div>
+          <div id="drawerHome" style="font-size:1rem; font-weight:800;"></div>
+          <div id="drawerHomeForm" class="form-pills" style="justify-content:center; margin-top:6px;"></div>
+        </div>
+        <div>
+          <div class="big-score" id="drawerScore">0 - 0</div>
+          <div id="drawerMinute" style="font-size:0.75rem; color:var(--text-muted); margin-top:4px;"></div>
+        </div>
+        <div>
+          <div id="drawerAway" style="font-size:1rem; font-weight:800;"></div>
+          <div id="drawerAwayForm" class="form-pills" style="justify-content:center; margin-top:6px;"></div>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="events" type="button">Maç Olayları</button>
+        <button class="tab-btn" data-tab="h2h" type="button">Kafa Kafaya (H2H)</button>
+      </div>
+
+      <div id="drawerTabContent"></div>
+    </div>
+  </div>
+
+  <script>
+    const INITIAL_MATCHES = {
+      today: [
+        {
+          id: "m1",
+          league: "Trendyol Süper Lig",
+          country: "Türkiye",
+          critical: true,
+          status: "LIVE",
+          minute: "67'",
+          home: "Galatasaray",
+          away: "Fenerbahçe",
+          homeScore: 2,
+          awayScore: 1,
+          homeForm: ["G", "G", "B", "G", "G"],
+          awayForm: ["G", "M", "G", "G", "B"],
+          events: [
+            { min: "14'", type: "GOL", team: "Galatasaray", detail: "Ceza sahası içi sol ayak vuruşu" },
+            { min: "39'", type: "SARI KART", team: "Fenerbahçe", detail: "Orta sahada taktik faul" },
+            { min: "53'", type: "GOL", team: "Fenerbahçe", detail: "Korner sonrası kafa golü" },
+            { min: "64'", type: "GOL", team: "Galatasaray", detail: "Hızlı hücumda köşeye plase" }
+          ],
+          h2h: [
+            { date: "2026-05-19", match: "Fenerbahçe 0 - 1 Galatasaray", note: "Süper Lig" },
+            { date: "2025-12-24", match: "Galatasaray 0 - 0 Fenerbahçe", note: "Süper Lig" },
+            { date: "2025-04-07", match: "Fenerbahçe 1 - 
